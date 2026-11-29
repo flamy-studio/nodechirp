@@ -68,6 +68,8 @@ jobs:
           go-version: '1.27.x'
           check-latest: true
           cache-dependency-path: go_bin/go.sum
+      - name: Test image report validator
+        run: python3 tests/test-image-report.py
       - name: Build Linux agent for end-to-end test
         working-directory: go_bin
         env:
@@ -86,7 +88,7 @@ jobs:
         run: python3 tests/compose-smoke.py --agent go_bin/bin/nodechirp-agent-linux-amd64
       - name: Native library linkage
         run: |
-          docker compose exec -T core sh -ec 'for module in /app/node_modules/better-sqlite3/build/Release/better_sqlite3.node /app/node_modules/canvas/build/Release/canvas.node; do test -f "$module"; echo "$module"; links=$(ldd "$module"); printf "%s\n" "$links"; if printf "%s\n" "$links" | grep -F "not found"; then exit 1; fi; done'
+          docker compose exec -T core sh -ec 'for module in /app/node_modules/better-sqlite3/build/Release/better_sqlite3.node /app/node_modules/canvas/build/Release/canvas.node; do test -f "$module"; echo "$module"; links=$(ldd "$module"); printf "%s\n" "$links"; if printf "%s\n" "$links" | grep -E "not found|/app/node_modules/"; then echo "Unexpected native linkage" >&2; exit 1; fi; done'
       - name: Runtime isolation
         run: |
           docker compose exec -T core sh -ec 'for tool in npm npx yarn corepack; do if command -v "$tool"; then exit 1; fi; done'

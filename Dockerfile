@@ -2,7 +2,7 @@ FROM node:22-trixie-slim AS build
 WORKDIR /app
 RUN export DEBIAN_FRONTEND=noninteractive; apt-get update && apt-get upgrade -y && apt-get install -y --no-install-recommends python3 make g++ pkg-config libcairo2-dev libpango1.0-dev libjpeg-dev libgif-dev librsvg2-dev && rm -rf /var/lib/apt/lists/*
 COPY package*.json ./
-RUN npm ci --ignore-scripts && npm rebuild better-sqlite3 canvas
+RUN npm ci --ignore-scripts && npm_config_build_from_source=true npm rebuild better-sqlite3 canvas
 COPY tsconfig.json ./
 COPY src ./src
 RUN npm run build && find dist -name '*.test.js' -delete && npm prune --omit=dev --ignore-scripts
