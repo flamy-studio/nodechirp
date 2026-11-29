@@ -1,0 +1,70 @@
+name: Agent release preparation
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  linux-agent:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GOTOOLCHAIN: local
+    defaults:
+      run:
+        working-directory: go_bin
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v6
+        with:
+          go-version: '1.27.x'
+          check-latest: true
+          cache-dependency-path: go_bin/go.sum
+      - run: go version
+      - run: go mod verify
+      - run: go test -race -mod=readonly ./...
+      - run: go vet -mod=readonly ./...
+      - name: Install vulnerability scanner
+        run: GOBIN="$RUNNER_TEMP/nodechirp-tools" go install golang.org/x/vuln/cmd/govulncheck@v1.10.0
+      - name: Build and audit Linux agents
+        run: |
+          set -euo pipefail
+          version=$(python3 -c 'import json; print(json.load(open("../package.json"))["version"])')
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          if [[ "$GITHUB_REF" == refs/tags/* && "$GITHUB_REF" != "refs/tags/v$version" ]]; then
+            echo 'Tag and package version differ' >&2
+            exit 1
+          fi
+          commit=$(git rev-parse HEAD)
+          test "$commit" = "$GITHUB_SHA"
+          build_time=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          out="$RUNNER_TEMP/nodechirp-release"
+          mkdir -p "$out"
+          printf 'Version: %s\nCommit: %s\nBuild time: %s\n' "$version" "$commit" "$build_time" > "$out/BUILDINFO.txt"
+          go version >> "$out/BUILDINFO.txt"
+          for arch in amd64 arm64 386; do
+            export GOOS=linux GOARCH="$arch" CGO_ENABLED=0
+            "$RUNNER_TEMP/nodechirp-tools/govulncheck" ./...
+            binary="$out/nodechirp-agent-linux-$arch"
+            go build -mod=readonly -trimpath -buildvcs=true -ldflags "-X main.version=$version -X main.commit=$commit -X main.buildTime=$build_time" -o "$binary" .
+            metadata=$(go version -m "$binary")
+            printf '%s\n' "$metadata" | tee -a "$out/BUILDINFO.txt"
+            for setting in "GOOS=linux" "GOARCH=$arch" "CGO_ENABLED=0" "vcs.revision=$commit"; do
+              grep -Fxq "$(printf '\tbuild\t%s' "$setting")" <<< "$metadata"
+            done
+            file "$binary"
+          done
+          unset GOOS GOARCH CGO_ENABLED
+          "$out/nodechirp-agent-linux-amd64" -version
+          python3 ../scripts/agent-license-notices.py "$out/THIRD-PARTY-NOTICES.txt"
+          cp ../LICENSE ../NOTICE "$out/"
+          cd "$out"
+          sha256sum nodechirp-agent-linux-* BUILDINFO.txt THIRD-PARTY-NOTICES.txt LICENSE NOTICE > SHA256SUMS
+          sha256sum -c SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nodechirp-agent-${{ github.sha }}
+          path: ${{ runner.temp }}/nodechirp-release/
+          if-no-files-found: error
+          retention-days: 14
