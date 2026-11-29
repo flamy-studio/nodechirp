@@ -45,6 +45,6 @@ See the [documentation index](docs/README.md) for architecture, config, API, dep
 
 ## Release status
 
-Local Windows acceptance: 21/21 Core tests, TypeScript compilation, native SQLite/PNG, zero npm audit findings, Go tests and vet passed. The local Go 1.26.10 scan found a standard-library advisory; release agents will be built only on Linux CI with an updated Go toolchain and a blocking vulnerability check. Linux CI, container and agent-to-core acceptance remain pending; see [audit](docs/audit.md).
+Local Windows acceptance: 21/21 Core tests, TypeScript compilation, native SQLite/PNG, zero npm audit findings, Go tests and vet passed. The local Go 1.26.10 scan found a standard-library advisory; release agents will be built only on Linux CI with an updated Go toolchain and a blocking vulnerability check. Initial Linux CI and Compose smoke passed; the Bookworm image CVE review requires remediation. Trixie image and agent-to-core acceptance remain pending; see [audit](docs/audit.md).
 
 Developed and maintained by Flamy Studio. Licensed under Apache-2.0.

@@ -8,4 +8,5 @@
 - Neutralize deployment networking, protect config mounts and reduce runtime surface.
 - Add bilingual docs, regression tests, CI, Dependabot and initial image review.
 - Refresh Fastify, YAML, Zod 4, TypeScript and gopsutil v4; remove unused date dependencies and adapt validation/error handling.
-- Local Core and Agent functional acceptance passed; npm audits clean. Linux release toolchain vulnerability check and container acceptance remain pending.
+- Local Core and Agent functional acceptance passed; npm audits clean. Initial Linux CI and Compose smoke passed; Go 1.27.4 vulnerability scan clean.
+- Replace Bookworm with Trixie following the initial OS CVE report; add blocking image gate, native linkage report and agent-to-core smoke. New image acceptance pending.

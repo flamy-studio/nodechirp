@@ -15,7 +15,7 @@ curl -fsS http://127.0.0.1:3000/health
 docker compose logs --tail 100 core
 ```
 
-Compose uses a project-local bridge, loopback host port, named monitor-data volume, nonroot user, read-only root filesystem, tmpfs, no capabilities and resource limits (1 CPU, 512 MiB, 128 PIDs). Sizing is an initial default, not a benchmark. Native build uses Debian Bookworm, Cairo/Pango development packages and targeted npm rebuild. Runtime contains matching shared libraries and system fonts, not development compilers or npm/Yarn/Corepack. Verify the actual image via CI. For updates: `docker compose build --pull --no-cache && docker compose up -d --wait`. Never use `down -v` on real data.
+Compose uses a project-local bridge, loopback host port, named monitor-data volume, nonroot user, read-only root filesystem, tmpfs, no capabilities and resource limits (1 CPU, 512 MiB, 128 PIDs). Sizing is an initial default, not a benchmark. Native build uses Debian 13 Trixie, Cairo/Pango development packages and targeted npm rebuild. Runtime contains matching shared libraries and system fonts, not development compilers or npm/Yarn/Corepack. Verify the actual image via CI. For updates: `docker compose build --pull --no-cache && docker compose up -d --wait`. Never use `down -v` on real data.
 
 ## HTTPS ingress
 

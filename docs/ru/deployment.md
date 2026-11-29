@@ -15,7 +15,7 @@ curl -fsS http://127.0.0.1:3000/health
 docker compose logs --tail 100 core
 ```
 
-Compose использует локальную bridge-сеть проекта, loopback-привязку порта, том monitor-data, nonroot, read-only root FS, tmpfs, сброшенные capabilities и ограничения (1 CPU, 512 МиБ, 128 PID). Это начальные параметры, не результаты бенчмарка. Нативная сборка на Debian Bookworm с Cairo/Pango и адресным npm rebuild. В runtime — соответствующие библиотеки и системные шрифты, без компиляторов и npm/Yarn/Corepack. Фактический образ проверяется в CI. Обновление: `docker compose build --pull --no-cache && docker compose up -d --wait`. На рабочей БД не используй `down -v`.
+Compose использует локальную bridge-сеть проекта, loopback-привязку порта, том monitor-data, nonroot, read-only root FS, tmpfs, сброшенные capabilities и ограничения (1 CPU, 512 МиБ, 128 PID). Это начальные параметры, не результаты бенчмарка. Нативная сборка на Debian 13 Trixie с Cairo/Pango и адресным npm rebuild. В runtime — соответствующие библиотеки и системные шрифты, без компиляторов и npm/Yarn/Corepack. Фактический образ проверяется в CI. Обновление: `docker compose build --pull --no-cache && docker compose up -d --wait`. На рабочей БД не используй `down -v`.
 
 ## HTTPS ingress
 
