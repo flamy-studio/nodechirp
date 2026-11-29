@@ -1,0 +1,87 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  node:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: sudo apt-get update && sudo apt-get install -y python3 make g++ pkg-config libcairo2-dev libpango1.0-dev libjpeg-dev libgif-dev librsvg2-dev fonts-dejavu-core fonts-noto-core
+      - run: npm ci --ignore-scripts
+      - run: npm rebuild better-sqlite3 canvas
+      - run: npm test
+      - run: npm audit --omit=dev --audit-level=moderate
+      - run: npm audit --audit-level=high
+  agent:
+    runs-on: ubuntu-latest
+    env:
+      GOTOOLCHAIN: local
+    strategy:
+      fail-fast: false
+      matrix:
+        go: ['1.26.x', '1.27.x']
+    defaults:
+      run:
+        working-directory: go_bin
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v6
+        with:
+          go-version: ${{ matrix.go }}
+          check-latest: true
+          cache-dependency-path: go_bin/go.sum
+      - run: go version
+      - run: go mod verify
+      - run: go test -race ./...
+      - run: go vet ./...
+      - run: go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 ./...
+      - run: make build-linux
+      - run: ./bin/nodechirp-agent-linux-amd64 -version
+      - run: go version -m bin/nodechirp-agent-linux-amd64 bin/nodechirp-agent-linux-arm64 bin/nodechirp-agent-linux-386
+  docker:
+    runs-on: ubuntu-latest
+    env:
+      HTTP_PORT: 18080
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - run: python3 tests/compose-smoke.py --fixture
+      - run: docker compose config --quiet
+      - run: docker compose build --pull --no-cache
+      - run: docker compose up -d --wait --wait-timeout 120
+      - run: python3 tests/compose-smoke.py
+      - name: Runtime isolation
+        run: |
+          docker compose exec -T core sh -ec 'for tool in npm npx yarn corepack; do if command -v "$tool"; then exit 1; fi; done'
+          docker compose exec -T core node -e 'for (const name of ["typescript", "ts-node"]) { try { require.resolve(name); process.exitCode=1; } catch(e) { if(e.code!=="MODULE_NOT_FOUND") throw e; } }'
+      - name: Image CVE report (initial review, not a security gate)
+        env:
+          TRIVY_IMAGE: aquasec/trivy:0.76.2@sha256:6fa071ef8daa2e58b90cbf1710bedca91adbb3bf98693533226f442035b836a6
+        run: |
+          set -eu
+          scan=$(mktemp -d)
+          trap 'rm -rf "$scan"' EXIT
+          docker image save "$(docker inspect --format='{{.Image}}' "$(docker compose ps -q core)")" -o "$scan/core.tar"
+          docker run --rm -v "$scan:/scan:ro" "$TRIVY_IMAGE" image --input /scan/core.tar --scanners vuln --exit-code 0 --format table --timeout 5m
+      - if: failure()
+        run: docker compose logs --no-color --tail 100
+      - if: always()
+        run: docker compose down -v --remove-orphans

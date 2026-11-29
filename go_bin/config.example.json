@@ -1,0 +1,24 @@
+{
+  "node_name": "node-1",
+  "server_url": "https://monitor.example.com/api/ingest",
+  "token": "REPLACE_WITH_RANDOM_NODE_1_TOKEN",
+  "interval_sec": 60,
+  "timeout_sec": 10,
+  "retry_max_attempts": 4,
+  "retry_base_ms": 500,
+  "retry_max_ms": 8000,
+  "retry_jitter_ms": 300,
+  "retry_on_5xx": true,
+  "collect_cpu": true,
+  "collect_memory": true,
+  "collect_disk": true,
+  "collect_network": true,
+  "disk_mount_points": [
+    "/",
+    "/data"
+  ],
+  "network_interfaces": [
+    "eth0",
+    "ens3"
+  ]
+}

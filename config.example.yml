@@ -1,0 +1,65 @@
+telegram:
+  enabled: true
+  bot_token: "<TELEGRAM_BOT_TOKEN>"
+  chat_id: -1000000000000 # замените на id вашей группы/канала
+  admin_user_ids:
+    - 100000001 # замените на реальный Telegram user id
+  rate_limit:
+    global_per_sec: 10
+    chat_per_sec: 2
+    burst: 20
+    queue_max: 500
+    retry_max_attempts: 5
+    retry_base_ms: 500
+
+storage:
+  sqlite_path: "./data/monitor.db"
+  wal_enabled: true
+
+checker:
+  interval_sec: 30
+  timeout_sec: 5
+  down_after: 3
+  up_after: 2
+  alert_cooldown_sec: 300
+  degraded:
+    enabled: true
+    slow_connect_ms: 1200
+    degraded_after: 2
+    healthy_after: 2
+    alert_cooldown_sec: 300
+    agent_stale_sec: 180
+    ignore_agent_until_first_seen: true
+    metric_fresh_sec: 180
+    cpu_high_pct: 95
+
+metrics:
+  retention_hours: 24
+  graph_bucket_sec: 60
+  graph_request_window_hours: 6
+  graph_max_concurrent_renders: 1
+  graph_user_cooldown_sec: 15
+
+http:
+  listen_addr: "0.0.0.0:3000"
+  base_path: "/api"
+
+startup:
+  precheck:
+    enabled: true
+    notify_chat: true
+    fail_on_telegram_unreachable: false
+    fail_on_chat_unreachable: false
+
+nodes:
+  - name: "node-1"
+    host: "192.0.2.10"
+    port: 22
+    enabled: true
+    token: "REPLACE_WITH_RANDOM_NODE_1_TOKEN"
+  - name: "node-2"
+    host: "192.0.2.11"
+    port: 22
+    enabled: true
+    token: "REPLACE_WITH_RANDOM_NODE_2_TOKEN"
+    interval_sec: 60

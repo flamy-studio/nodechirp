@@ -1,0 +1,27 @@
+# nodechirp-agent.service (systemd unit)
+[Unit]
+Description=NodeChirp Agent
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=nodechirp
+Group=nodechirp
+ExecStart=/usr/local/bin/nodechirp-agent -config /etc/nodechirp-agent/config.json
+Restart=always
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+
+# Security hardening
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+ProtectHome=yes
+
+[Install]
+WantedBy=multi-user.target

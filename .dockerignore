@@ -1,0 +1,14 @@
+node_modules
+dist
+.git
+.vscode
+data
+config.yml
+config.local.yml
+.env*
+**/*.db*
+**/*.log
+**/*.pem
+**/*.key
+go_bin
+docs

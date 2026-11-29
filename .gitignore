@@ -1,0 +1,17 @@
+node_modules/
+dist/
+data/
+*.db
+*.db-wal
+*.db-shm
+*.log
+.env
+.env.*
+config.yml
+config.local.yml
+go_bin/config.json
+go_bin/bin/
+go_bin/nodechirp-agent
+*.exe
+*.pem
+*.key
