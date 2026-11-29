@@ -8,7 +8,14 @@ const Database = require('better-sqlite3');
 const canvas = require('canvas');
 const db = new Database(':memory:');
 try {
-  console.log('SQLite:', db.prepare('select sqlite_version() AS version').get().version);
+  const version = db.prepare('select sqlite_version() AS version').get().version;
+  console.log('SQLite:', version);
+  const parts = version.split('.').map(Number);
+  assert(parts.length === 3 && parts.every(Number.isSafeInteger), `Invalid SQLite version: ${version}`);
+  const [major, minor, patch] = parts;
+  assert(major > 3 || (major === 3 && (minor > 53 || (minor === 53 && patch >= 3))),
+    `Embedded SQLite must be at least 3.53.3; got ${version}`);
+  console.log('Embedded SQLite version gate PASS');
 } finally {
   db.close();
 }

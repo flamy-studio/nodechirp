@@ -9,7 +9,7 @@ RUN npm run build && find dist -name '*.test.js' -delete && npm prune --omit=dev
 
 FROM node:22-alpine3.24 AS runtime
 WORKDIR /app
-ENV NODE_ENV=production CONFIG_PATH=/app/config.yml
+ENV NODE_ENV=production CONFIG_PATH=/app/config.yml XDG_CACHE_HOME=/tmp/nodechirp-cache
 RUN apk upgrade --no-cache && apk add --no-cache cairo pango libjpeg-turbo giflib librsvg font-dejavu font-noto ca-certificates
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist

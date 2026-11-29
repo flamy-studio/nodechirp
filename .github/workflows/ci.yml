@@ -87,7 +87,15 @@ jobs:
       - name: Agent to Core end-to-end
         run: python3 tests/compose-smoke.py --agent go_bin/bin/nodechirp-agent-linux-amd64
       - name: Native library linkage
-        run: docker compose exec -T core node - < tests/check-native-runtime.cjs
+        run: |
+          set -eo pipefail
+          log=$(mktemp)
+          trap 'rm -f "$log"' EXIT
+          docker compose exec -T core node - < tests/check-native-runtime.cjs 2>&1 | tee "$log"
+          if grep -F 'Fontconfig error:' "$log"; then
+            echo 'Fontconfig runtime cache check failed' >&2
+            exit 1
+          fi
       - name: Runtime isolation
         run: |
           docker compose exec -T core sh -ec 'for tool in npm npx yarn corepack; do if command -v "$tool"; then exit 1; fi; done'

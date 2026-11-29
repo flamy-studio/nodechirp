@@ -45,6 +45,6 @@ See the [documentation index](docs/README.md) for architecture, config, API, dep
 
 ## Release status
 
-Local Windows acceptance: 21/21 Core tests, TypeScript compilation, native SQLite/PNG, zero npm audit findings, Go tests and vet passed. The local Go 1.26.10 scan found a standard-library advisory; release agents will be built only on Linux CI with an updated Go toolchain and a blocking vulnerability check. Linux CI, agent-to-core and native source builds passed on Debian; both Debian image scans retain blocking OS findings. The Alpine candidate is pending acceptance; see [audit](docs/audit.md).
+Local Windows acceptance: 21/21 Core tests, TypeScript compilation, native SQLite/PNG, zero npm audit findings, Go tests and vet passed. The local Go 1.26.10 scan found a standard-library advisory; release agents will be built only on Linux CI with an updated Go toolchain and a blocking vulnerability check. Linux CI, agent-to-core and native source builds passed on Debian; both Debian image scans retain blocking OS findings. Alpine 3.24.4 passed all five CI jobs with zero Trivy findings on 2026-11-29. A targeted embedded SQLite upgrade and font-cache correction require revalidation; see [audit](docs/audit.md).
 
 Developed and maintained by Flamy Studio. Licensed under Apache-2.0.

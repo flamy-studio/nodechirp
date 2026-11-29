@@ -15,7 +15,7 @@ curl -fsS http://127.0.0.1:3000/health
 docker compose logs --tail 100 core
 ```
 
-Compose использует локальную bridge-сеть проекта, loopback-привязку порта, том monitor-data, nonroot, read-only root FS, tmpfs, сброшенные capabilities и ограничения (1 CPU, 512 МиБ, 128 PID). Это начальные параметры, не результаты бенчмарка. Нативная сборка на Alpine 3.24 (musl) с Cairo/Pango и принудительной сборкой обоих модулей из исходников. Не переносите нативные модули glibc или Windows в образ. Интеграционная приёмка Alpine ещё предстоит. В runtime — соответствующие библиотеки и системные шрифты, без компиляторов и npm/Yarn/Corepack. Фактический образ проверяется в CI. Обновление: `docker compose build --pull --no-cache && docker compose up -d --wait`. На рабочей БД не используй `down -v`.
+Compose использует локальную bridge-сеть проекта, loopback-привязку порта, том monitor-data, nonroot, read-only root FS, tmpfs, сброшенные capabilities и ограничения (1 CPU, 512 МиБ, 128 PID). Это начальные параметры, не результаты бенчмарка. Нативная сборка на Alpine 3.24 (musl) с Cairo/Pango и принудительной сборкой обоих модулей из исходников. Не переносите нативные модули glibc или Windows в образ. Интеграционная приёмка Alpine пройдена; кэш шрифтов размещается через `XDG_CACHE_HOME=/tmp/nodechirp-cache` на существующем tmpfs (повторная CI-проверка ожидается). В runtime — соответствующие библиотеки и системные шрифты, без компиляторов и npm/Yarn/Corepack. Фактический образ проверяется в CI. Обновление: `docker compose build --pull --no-cache && docker compose up -d --wait`. На рабочей БД не используй `down -v`.
 
 ## HTTPS ingress
 
