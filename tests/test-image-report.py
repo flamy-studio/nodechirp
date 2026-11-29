@@ -17,16 +17,30 @@ BASE = {'Metadata': {'OS': {'Family': 'debian', 'Name': '13.8'}}, 'Results': [
 
 
 class ReportTests(unittest.TestCase):
-    def run_report(self, report):
+    def run_report(self, report, expected_os="debian"):
         with tempfile.TemporaryDirectory() as tmp:
             path = pathlib.Path(tmp) / 'report.json'
             path.write_text(json.dumps(report), encoding='utf-8')
-            return subprocess.run([sys.executable, str(SCRIPT), str(path)], capture_output=True, text=True)
+            return subprocess.run([sys.executable, str(SCRIPT), str(path), expected_os], capture_output=True, text=True)
 
     def test_aggregated_inventory(self):
         r = self.run_report(BASE)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertIn('gate PASS', r.stdout)
+
+    def test_alpine_inventory(self):
+        report = copy.deepcopy(BASE)
+        report['Metadata']['OS'] = {'Family': 'alpine', 'Name': '3.24.0'}
+        report['Results'][0].update(Type='alpine', Packages=[{'Name': 'musl', 'Version': '1.2.5-r0'}])
+        self.assertEqual(self.run_report(report, 'alpine').returncode, 0)
+        self.assertNotEqual(self.run_report(report, 'debian').returncode, 0)
+        report['Results'][0]['Vulnerabilities'] = [{'Severity': 'HIGH', 'VulnerabilityID': 'TEST-ALPINE', 'PkgName': 'musl'}]
+        self.assertNotEqual(self.run_report(report, 'alpine').returncode, 0)
+
+    def test_os_metadata_mismatch(self):
+        report = copy.deepcopy(BASE)
+        report['Metadata']['OS']['Family'] = 'alpine'
+        self.assertNotEqual(self.run_report(report).returncode, 0)
 
     def test_per_manifest_inventory(self):
         report = copy.deepcopy(BASE)

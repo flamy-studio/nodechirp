@@ -9,4 +9,5 @@
 - Add bilingual docs, regression tests, CI, Dependabot and initial image review.
 - Refresh Fastify, YAML, Zod 4, TypeScript and gopsutil v4; remove unused date dependencies and adapt validation/error handling.
 - Local Core and Agent functional acceptance passed; npm audits clean. Initial Linux CI and Compose smoke passed; Go 1.27.4 vulnerability scan clean.
-- Replace Bookworm with Trixie following the initial OS CVE report; add blocking image gate, native linkage report and agent-to-core smoke. New image acceptance pending.
+- Replace Bookworm with Trixie following the initial OS CVE report; add blocking image gate, native linkage report and agent-to-core smoke. Trixie source builds and agent E2E passed; OS gate failed (291 findings, 67 High/Critical).
+- Evaluate Alpine 3.24 with native source builds and process-level shared library verification; acceptance pending.

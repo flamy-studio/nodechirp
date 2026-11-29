@@ -87,8 +87,7 @@ jobs:
       - name: Agent to Core end-to-end
         run: python3 tests/compose-smoke.py --agent go_bin/bin/nodechirp-agent-linux-amd64
       - name: Native library linkage
-        run: |
-          docker compose exec -T core sh -ec 'for module in /app/node_modules/better-sqlite3/build/Release/better_sqlite3.node /app/node_modules/canvas/build/Release/canvas.node; do test -f "$module"; echo "$module"; links=$(ldd "$module"); printf "%s\n" "$links"; if printf "%s\n" "$links" | grep -E "not found|/app/node_modules/"; then echo "Unexpected native linkage" >&2; exit 1; fi; done'
+        run: docker compose exec -T core node - < tests/check-native-runtime.cjs
       - name: Runtime isolation
         run: |
           docker compose exec -T core sh -ec 'for tool in npm npx yarn corepack; do if command -v "$tool"; then exit 1; fi; done'
@@ -102,7 +101,7 @@ jobs:
           trap 'rm -rf "$scan"' EXIT
           docker image save "$(docker inspect --format='{{.Image}}' "$(docker compose ps -q core)")" -o "$scan/core.tar"
           docker run --rm -v "$scan:/scan:ro" "$TRIVY_IMAGE" image --input /scan/core.tar --scanners vuln --exit-code 0 --format json --list-all-pkgs --timeout 5m > "$scan/core.json"
-          python3 tests/report-image-vulnerabilities.py "$scan/core.json"
+          python3 tests/report-image-vulnerabilities.py "$scan/core.json" alpine
       - if: failure()
         run: docker compose logs --no-color --tail 100
       - if: always()

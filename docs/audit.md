@@ -23,7 +23,7 @@ Source snapshot: 0be5405851c96da6c29dbc13004f030ad9a2aa5a (archive supplied by m
 - Clean `npm ci --ignore-scripts` and native better-sqlite3/canvas rebuild passed. Both npm audits exited 0 with no findings (133 packages in the full audited graph).
 - TypeScript check/build and 21/21 tests passed, including SQLite ingest, token lifecycle, reload guard and PNG. SQLite 3.51.2 and Canvas 3.2.1 loaded and exercised.
 - Go 1.26.10, gopsutil v4.26.10: module tidy/verification, tests and vet passed. Windows amd64 CGO_ENABLED=0 build and `-version` passed; this binary is for local validation only.
-- Windows `govulncheck` found [GO-2026-6859](https://pkg.go.dev/vuln/GO-2026-6859) in Go 1.26.10 standard library, exit 3; the reported fix is Go 1.26.11. No other findings in imported packages or required modules. Go security acceptance is not complete. The local binary is not distributed.
+- Windows `govulncheck` found [GO-2026-6859](https://pkg.go.dev/vuln/GO-2026-6859) in Go 1.26.10 standard library, exit 3; the reported fix is Go 1.26.11. No other findings in imported packages or required modules. Go security acceptance on Linux subsequently passed (see below). The local binary is not distributed.
 - Keep the Go module minimum at 1.26.0 for source compatibility. CI selects the latest patch releases in the Go 1.26/1.27 lines (`check-latest: true`, `GOTOOLCHAIN=local`), reports the actual toolchain and runs a blocking govulncheck. Release artifacts are Linux-only; Initial Linux CI evidence is recorded below.
 
 ## Initial Linux acceptance (2026-11-29)
@@ -32,12 +32,14 @@ Source snapshot: 0be5405851c96da6c29dbc13004f030ad9a2aa5a (archive supplied by m
 
 Trivy, Debian 12.15: 350 OS findings (28 Unknown, 138 Low, 124 Medium, 57 High, 3 Critical); no Node package findings. Critical: GLib CVE-2026-58016, libxml2 CVE-2026-6653, zlib CVE-2023-45853. Debian Security Tracker notes that the affected MiniZip component is not built from the Bookworm zlib source package. Scanner findings do not establish application-level reachability.
 
-The candidate moves both Docker stages to Debian 13 Trixie, retaining Node 22 and glibc. CI adds a blocking High/Critical gate without exceptions, native linkage reporting, and an Agent → Core end-to-end test. Results of the new build are pending.
+The candidate moves both Docker stages to Debian 13 Trixie, retaining Node 22 and glibc. CI adds a blocking High/Critical gate without exceptions, native linkage reporting, and an Agent → Core end-to-end test. The first Trixie run failed on report validation after successful functional checks. [CI 46207838386](https://github.com/flamy-studio/nodechirp/actions/runs/46207838386), commit `e368b19`, confirms both Node jobs and both Go jobs passed (Go 1.26.11 and 1.27.4, govulncheck clean). Native source builds, system linkage, Compose smoke and real Linux agent ingestion passed. Trivy inventory: 128 Debian packages and 117 Node records; no Node findings. Debian 13.8 had 291 OS records (23 Unknown, 106 Low, 95 Medium, 66 High, 1 Critical), including 67 blocking records with no reported fix (29 unique IDs). The security gate correctly failed.
+
+The next candidate changes both Docker stages to Alpine 3.24 (musl) with the same Node major and native source builds. CI checks actual loaded libraries after exercising SQLite/PNG and validates Alpine package inventory. No CVE exceptions or severity relaxation. Alpine build, integration and scan acceptance remain pending.
 
 ## Evidence and limitations
 
 - Initial offline checks: 18/18 TypeScript tests in transpile-only mode and isolated Go config tests. The maintainer's subsequent local acceptance above supersedes that partial stage.
-- Trixie image acceptance, native library/license review, real Telegram precheck/polling, sustained load and the new Agent → Core end-to-end test remain pending.
+- Alpine image acceptance, native library/license review, embedded SQLite CVE review, real Telegram precheck/polling and sustained load remain pending. The real Agent → Core test passed on Trixie and must pass again on Alpine.
 - Outstanding risks: plaintext stored tokens, no core-global ingest rate limit or disk quota, best-effort nondurable alerts, non-atomic external notification during reload, Telegram startup callback not sustained polling proof, counter resets/interface selection, systemd target permissions, native binaries and platform builds. A security scanner cannot establish total security.
 
 Before release: confirm Linux CI, govulncheck, Trivy and native component licenses, test end-to-end agent ingestion and record results. No release tag until accepted.
