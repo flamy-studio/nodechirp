@@ -11,4 +11,4 @@
 - Local Core and Agent functional acceptance passed; npm audits clean. Initial Linux CI and Compose smoke passed; Go 1.27.4 vulnerability scan clean.
 - Replace Bookworm with Trixie following the initial OS CVE report; add blocking image gate, native linkage report and agent-to-core smoke. Trixie source builds and agent E2E passed; OS gate failed (291 findings, 67 High/Critical).
 - Alpine 3.24.4 passed all five CI jobs, native linkage, real agent E2E and Trivy with zero findings.
-- Require embedded SQLite >=3.53.3 and use a temporary writable font cache while preserving read-only root filesystem; revalidation pending.
+- Require embedded SQLite >=3.53.3 and use a temporary writable font cache while preserving read-only root filesystem. The initial 12.12.0 npm install failed; target better-sqlite3 13.2.0 with explicit native source compilation in Docker. Revalidation pending.

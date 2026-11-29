@@ -1,10 +1,10 @@
 # Development
 
-Use patched Node.js 22 or 24, npm and Go 1.26/1.27. On Linux install Python, make, C++ compiler, pkg-config, Cairo, Pango, JPEG, GIF and SVG development libraries (see Dockerfile). Windows native builds may require Visual Studio Build Tools and canvas prerequisites; use Linux CI/WSL if prebuilds are unavailable. Do not use only `npm ci --ignore-scripts` and assume native binaries exist.
+Use patched Node.js 22 or 24, npm and Go 1.26/1.27. On Linux install Python, make, C++ compiler, pkg-config, Cairo, Pango, JPEG, GIF and SVG development libraries (see Dockerfile). Windows native builds may require Visual Studio Build Tools and canvas prerequisites; use Linux CI/WSL if prebuilds are unavailable. Do not use only `npm ci --ignore-scripts` and assume native binaries exist. better-sqlite3 13 ships N-API prebuilds; local and Node matrix tests use the matching packaged binary, while Docker explicitly compiles with npm-bundled node-gyp and removes unused prebuilds. Verify SQLite at runtime.
 
 ```sh
 npm ci --ignore-scripts
-npm rebuild better-sqlite3 canvas
+npm rebuild canvas
 npm run check
 npm test
 npm audit --omit=dev --audit-level=moderate

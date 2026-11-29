@@ -1,10 +1,10 @@
 # Разработка
 
-Используй исправленные Node.js 22/24, npm и Go 1.26/1.27. Под Linux нужны Python, make, C++-компилятор, pkg-config и dev-библиотеки Cairo, Pango, JPEG, GIF, SVG (см. Dockerfile). Под Windows при отсутствии prebuild может понадобиться Visual Studio Build Tools и зависимости canvas; предпочтителен Linux CI/WSL. Один `npm ci --ignore-scripts` не создаёт нативные бинарники.
+Используй исправленные Node.js 22/24, npm и Go 1.26/1.27. Под Linux нужны Python, make, C++-компилятор, pkg-config и dev-библиотеки Cairo, Pango, JPEG, GIF, SVG (см. Dockerfile). Под Windows при отсутствии prebuild может понадобиться Visual Studio Build Tools и зависимости canvas; предпочтителен Linux CI/WSL. Один `npm ci --ignore-scripts` не гарантирует наличие рабочих нативных бинарников. better-sqlite3 13 поставляется с готовыми N-API-бинарниками; локальные тесты и Node-матрица используют подходящий бинарник из пакета, а Docker явно компилирует модуль через node-gyp из npm и удаляет неиспользуемые prebuilds. Проверяй фактическую версию SQLite.
 
 ```sh
 npm ci --ignore-scripts
-npm rebuild better-sqlite3 canvas
+npm rebuild canvas
 npm run check
 npm test
 npm audit --omit=dev --audit-level=moderate

@@ -2,7 +2,13 @@ FROM node:22-alpine3.24 AS build
 WORKDIR /app
 RUN apk upgrade --no-cache && apk add --no-cache python3 build-base linux-headers pkgconf cairo-dev pango-dev libjpeg-turbo-dev giflib-dev librsvg-dev
 COPY package*.json ./
-RUN npm ci --ignore-scripts && npm_config_build_from_source=true npm rebuild better-sqlite3 canvas
+# v13 ships N-API prebuilds; explicitly compile the bundled SQLite in this stage.
+RUN npm ci --ignore-scripts \
+  && npm_config_build_from_source=true npm rebuild canvas \
+  && gyp="$(npm root -g)/npm/node_modules/node-gyp/bin/node-gyp.js" \
+  && (cd node_modules/better-sqlite3 && node "$gyp" rebuild --release --force_build=1) \
+  && test -f node_modules/better-sqlite3/build/Release/better_sqlite3.node \
+  && rm -rf node_modules/better-sqlite3/prebuilds
 COPY tsconfig.json ./
 COPY src ./src
 RUN npm run build && find dist -name '*.test.js' -delete && npm prune --omit=dev --ignore-scripts

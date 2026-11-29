@@ -23,7 +23,7 @@ jobs:
           cache: npm
       - run: sudo apt-get update && sudo apt-get install -y python3 make g++ pkg-config libcairo2-dev libpango1.0-dev libjpeg-dev libgif-dev librsvg2-dev fonts-dejavu-core fonts-noto-core
       - run: npm ci --ignore-scripts
-      - run: npm rebuild better-sqlite3 canvas
+      - run: npm rebuild canvas
       - run: npm test
       - run: npm audit --omit=dev --audit-level=moderate
       - run: npm audit --audit-level=high
