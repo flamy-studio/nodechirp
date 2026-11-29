@@ -62,7 +62,7 @@ jobs:
           cd "$out"
           sha256sum nodechirp-agent-linux-* BUILDINFO.txt THIRD-PARTY-NOTICES.txt LICENSE NOTICE > SHA256SUMS
           sha256sum -c SHA256SUMS
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: nodechirp-agent-${{ github.sha }}
           path: ${{ runner.temp }}/nodechirp-release/

@@ -14,7 +14,7 @@ NodeChirp is a self-hosted monitoring service for servers and network endpoints.
 - Stores short-term history in SQLite with configurable retention and WAL.
 - Provides Telegram status, PNG charts and administrator-only configuration reload.
 
-The core uses TypeScript, Fastify, SQLite and Chart.js; agents use Go and gopsutil. The repository version is `0.8.0` (release candidate, not yet accepted).
+The core uses TypeScript, Fastify, SQLite and Chart.js; agents use Go and gopsutil. The repository version is `0.8.0`.
 
 ## Quick start
 
@@ -29,7 +29,7 @@ curl -fsS http://127.0.0.1:3000/health
 
 The default binding is loopback. Remote agents need an operator-managed HTTPS ingress to `/api/ingest`. Do not expose the plain HTTP port publicly. The container runs unprivileged and reads the configuration from a read-only mount, not an image layer.
 
-Build an agent using a supported patched Go toolchain (1.26 or 1.27):
+Linux agent binaries are provided through [GitHub Releases](https://github.com/flamy-studio/nodechirp/releases) with SHA256SUMS and third-party notices. Alternatively, build from source using a supported patched Go toolchain (1.26 or 1.27):
 
 ```sh
 cd go_bin
@@ -45,6 +45,6 @@ See the [documentation index](docs/README.md) for architecture, config, API, dep
 
 ## Release status
 
-Local Windows acceptance: 21/21 Core tests, TypeScript compilation, native SQLite/PNG, zero npm audit findings, Go tests and vet passed. The local Go 1.26.10 scan found a standard-library advisory; release agents will be built only on Linux CI with an updated Go toolchain and a blocking vulnerability check. Linux CI, agent-to-core and native source builds passed on Debian; both Debian image scans retain blocking OS findings. Alpine 3.24.4 passed all five CI jobs with zero Trivy findings on 2026-11-29. A targeted embedded SQLite upgrade and font-cache correction require revalidation; see [audit](docs/audit.md).
+Acceptance (2026-11-29): 21/21 Core tests on Windows and Linux (Node 22/24), Linux Go 1.26/1.27 tests and vulnerability checks, and real Agent → Core integration passed. Alpine 3.24.4 with better-sqlite3 13.2.0 and embedded SQLite 3.54.1 passed the native runtime checks and Trivy with zero findings. Linux agent release preparation passed for amd64, arm64 and 386; only amd64 was executed. See the [audit](docs/audit.md) for evidence and limitations.
 
 Developed and maintained by Flamy Studio. Licensed under Apache-2.0.
